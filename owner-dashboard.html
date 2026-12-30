@@ -72,6 +72,7 @@ onAuthStateChanged(auth,async user=>{
   const pharmacySnap=await getDoc(doc(db,"pharmacies",profile.pharmacyId));
   if(!pharmacySnap.exists()){fail("Your Pharmacy Account record was not found. Please contact the ChannelMed Super Admin.");return;}
   const pharmacy=pharmacySnap.data();
+  const platformSnap=await getDoc(doc(db,"platformConfig","main"));const globalModules=platformSnap.exists()?platformSnap.data().modules||{}:{};const accountModules=pharmacy.adminSettings?.modules||{};const billingEnabled=globalModules.billing!==false&&accountModules.billing!==false&&globalModules.medicinePricing!==false&&accountModules.medicinePricing!==false;const billingTile=document.querySelector(".modules .module");if(billingTile&&!billingEnabled)billingTile.style.display="none";
   if(pharmacy.status!=="active"){fail("This Pharmacy Account is not currently active. Please contact the ChannelMed Super Admin.");return;}
   document.getElementById("greeting").textContent="Welcome, "+(profile.displayName||"Pharmacy Owner");
   document.getElementById("pharmacyName").textContent=pharmacy.name||pharmacy.pharmacyName||"Your Pharmacy";
