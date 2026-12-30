@@ -34,7 +34,8 @@ service cloud.firestore {
   }
   function validInventory(data){
    return data.keys().hasAll(["medicineName","genericName","strength","dosageForm","barcode","batchNumber","purchasePrice","sellingPrice","quantity","reorderLevel","expiryDate","createdAt","createdBy","updatedAt","updatedBy"])
-    && data.keys().hasOnly(["medicineName","genericName","strength","dosageForm","barcode","batchNumber","purchasePrice","sellingPrice","quantity","reorderLevel","expiryDate","createdAt","createdBy","updatedAt","updatedBy","lastSaleId","lastVoidedSaleId"])
+    && data.keys().hasOnly(["medicineName","genericName","strength","dosageForm","barcode","batchNumber","purchasePrice","sellingPrice","quantity","reorderLevel","expiryDate","createdAt","createdBy","updatedAt","updatedBy","lastSaleId","lastVoidedSaleId","isHidden"])
+    && (!data.keys().hasAny(["isHidden"]) || data.isHidden is bool)
     && data.medicineName is string && data.medicineName.size() >= 1 && data.medicineName.size() <= 120
     && data.genericName is string && data.genericName.size() <= 120
     && data.strength is string && data.strength.size() <= 60
@@ -166,6 +167,12 @@ service cloud.firestore {
       && validInventory(request.resource.data)
       && request.resource.data.createdBy == resource.data.createdBy
       && request.resource.data.createdAt == resource.data.createdAt
+      && request.resource.data.updatedBy == request.auth.uid
+      && request.resource.data.updatedAt == request.time
+     ) || (
+      canManageInventory(pharmacyId,branchId,"edit")
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["isHidden","updatedAt","updatedBy"])
+      && request.resource.data.isHidden is bool
       && request.resource.data.updatedBy == request.auth.uid
       && request.resource.data.updatedAt == request.time
      ) || (
