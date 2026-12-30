@@ -13,7 +13,7 @@ service cloud.firestore {
     && profile().active == true && profile().pharmacyId == pharmacyId;
   }
   function isPharmacyOwner(pharmacyId){return isPharmacyMember(pharmacyId) && profile().role == "owner";}
-  function validStaffRole(role){return role == "staff" || role == "owner";}
+  function validStaffRole(role){return role == "staff";}
   function canManageInventory(pharmacyId, branchId, action){
    return isPharmacyOwner(pharmacyId) || (
     isPharmacyMember(pharmacyId) && profile().role == "staff"
@@ -78,8 +78,7 @@ service cloud.firestore {
     && request.resource.data.createdAt == request.time
     && request.resource.data.permissions is map
     && validStaffRole(request.resource.data.role) && request.resource.data.active == true
-    && ((request.resource.data.role == "owner" && request.resource.data.branchId == "" && get(/databases/$(database)/documents/staffInvitations/$(request.resource.data.invitationId)).data.role == "owner")
-     || (request.resource.data.role == "staff" && exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacyId)/branches/$(request.resource.data.branchId))))
+    && exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacyId)/branches/$(request.resource.data.branchId))
     && exists(/databases/$(database)/documents/staffInvitations/$(request.resource.data.invitationId))
     && get(/databases/$(database)/documents/staffInvitations/$(request.resource.data.invitationId)).data.status == "pending"
     && get(/databases/$(database)/documents/staffInvitations/$(request.resource.data.invitationId)).data.email == request.auth.token.email
@@ -91,7 +90,7 @@ service cloud.firestore {
     resource.data.role != "owner" && resource.data.pharmacyId is string
     && isPharmacyOwner(resource.data.pharmacyId)
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["active","role","branchId","permissions"])
-    && request.resource.data.role == "staff"
+    && validStaffRole(request.resource.data.role)
     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["permissions"]) || request.resource.data.permissions is map)
     && request.resource.data.active is bool
     && exists(/databases/$(database)/documents/pharmacies/$(resource.data.pharmacyId)/branches/$(request.resource.data.branchId))
@@ -103,8 +102,8 @@ service cloud.firestore {
     && request.resource.data.createdBy == request.auth.uid
     && request.resource.data.pharmacyId is string && isPharmacyOwner(request.resource.data.pharmacyId)
     && request.resource.data.email is string && request.resource.data.name is string
-    && ((request.resource.data.role == "staff" && exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacyId)/branches/$(request.resource.data.branchId)))
-     || (request.resource.data.role == "owner" && inviteId == request.resource.data.pharmacyId + "_secondOwner" && !exists(/databases/$(database)/documents/staffInvitations/$(inviteId))))
+    && request.resource.data.role == "staff"
+    && exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacyId)/branches/$(request.resource.data.branchId))
     && request.resource.data.keys().hasOnly(["email","name","phone","role","branchId","pharmacyId","status","createdBy","createdAt"]);
    allow get: if isActiveSuperAdmin() || (signedIn() && resource.data.email == request.auth.token.email);
    allow list: if signedIn() && isPharmacyOwner(resource.data.pharmacyId);
