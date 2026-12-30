@@ -17,13 +17,20 @@ main{max-width:1160px;margin:0 auto;padding:30px 22px}.welcome{display:flex;just
 .permission-editor{display:none;width:100%;padding:14px;margin:8px 0 14px;background:#f8fbfb;border:1px solid var(--line);border-radius:12px}.permission-editor.open{display:block}.permission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.permission-group{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}.permission-group b{display:block;margin-bottom:7px}.permission-group label{display:flex;gap:7px;align-items:center;font-size:12px;padding:3px 0}.notice{background:#fff8e9;border:1px solid #f0dfb7;color:#765a24;border-radius:12px;padding:14px 16px;margin:18px 0}
 #error{display:none;background:#fff0ed;color:#93462e;padding:14px;border-radius:10px;margin:20px 0}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{display:block}header{padding:0 15px}main{padding:22px 14px}}
-/* Simplified owner workspace: hide branch and user administration UI while preserving existing account logic. */
-.card.full,section.card[style*="margin:18px 0"],.module:nth-child(7){display:none!important}
+/* Simple pharmacy home: show only the three daily tasks. Keep hidden legacy elements for backward-compatible account checks. */
+.grid,.notice,section.card[style*="margin:18px 0"]{display:none!important}
+.card.full,.module:nth-child(n+3){display:none!important}
+.modules{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.module{min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 20px #173d4b08}
+.module b{font-size:18px;margin:0}.module a{display:inline-flex;align-items:center;justify-content:center;background:var(--teal);color:#fff!important;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:800}
+.welcome{margin-bottom:26px}.welcome h1{font-size:28px}
+@media(max-width:760px){.modules{grid-template-columns:1fr}.module{min-height:unset;padding:20px}}
+
 </style></head>
 <body>
 <header><div class="brand">✚ ChannelMed <small>PHARMACY MANAGER · OWNER WORKSPACE</small></div><div class="actions"><span id="userEmail" class="muted"></span><button id="logout">Sign out</button></div></header>
 <main>
-<div class="welcome"><div><h1 id="greeting">Your Pharmacy Workspace</h1><div class="muted">Manage your pharmacy stock and sales from one place.</div></div><span class="pill">● Owner Account</span></div>
+<div class="welcome"><div><h1 id="greeting">Your Pharmacy Workspace</h1><div class="muted">Choose what you want to do.</div></div><span class="pill">● Owner Account</span></div>
 <div id="error"></div>
 <section class="grid">
 <div class="card"><div class="label">Pharmacy account</div><div class="big" id="pharmacyName">Loading…</div><div class="muted" id="pharmacyAddress">Checking account details</div></div>
@@ -33,9 +40,10 @@ main{max-width:1160px;margin:0 auto;padding:30px 22px}.welcome{display:flex;just
 </section>
 <section class="card" style="margin:18px 0"><h2>Staff & Users</h2><p class="muted">Invite employees using their existing email address. Each staff member is assigned to one branch.</p><form id="staffInviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><input id="staffName" required maxlength="100" placeholder="Staff full name" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffEmail" required type="email" placeholder="Existing email address" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffPhone" maxlength="20" placeholder="Phone (optional)" style="padding:11px;border:1px solid var(--line);border-radius:8px"><select id="staffRole" style="padding:11px;border:1px solid var(--line);border-radius:8px"><option value="staff">Staff · Limited permissions</option><option value="owner">Second account user · Same full access</option></select><select id="staffBranch" style="padding:11px;border:1px solid var(--line);border-radius:8px"><option value="">Select branch</option></select><button type="submit" id="sendStaffInvite" style="background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px;font-weight:750">Send Invitation</button></form><div id="staffMessage" class="muted" style="margin:12px 0"></div><div id="staffList" class="muted">Loading staff…</div></section>
 <div class="notice"><b>Workspace setup stage:</b> Your Owner account is connected to its Pharmacy Account. Medicine Stock and Billing & Sales are connected to live branch data.</div>
-<section class="card"><h2>Pharmacy management modules</h2><div class="modules">
-<div class="module"><b>▤ Medicine Stock</b><a href="./medicine-stock.html" style="color:#0f766e;font-weight:750">Open Medicine Stock →</a></div>
-<div class="module"><b>▣ Billing & Sales</b><a href="./billing-sales.html" style="color:#0f766e;font-weight:750">Open Billing & Sales →</a></div>
+<section class="card" style="border:0;background:transparent;padding:0;box-shadow:none"><h2 style="margin:0 0 14px">What would you like to do?</h2><div class="modules">
+<div class="module"><b>▣ Billing & Sales</b><a href="./billing-sales.html">Open Billing & Sales</a></div>
+<div class="module"><b>＋ Add Stock</b><a href="./medicine-stock.html?action=add">Add New Stock</a></div>
+<div class="module"><b>▤ Stock</b><a href="./medicine-stock.html">View All Stock</a></div>
 <div class="module"><b>♧ Suppliers</b><span class="soon">Setup pending</span></div>
 <div class="module"><b>♙ Customers</b><span class="soon">Setup pending</span></div>
 <div class="module"><b>▥ Reports</b><span class="soon">Setup pending</span></div>
