@@ -29,7 +29,7 @@ main{max-width:1160px;margin:0 auto;padding:30px 22px}.welcome{display:flex;just
 <div class="card"><div class="label">Subscription plan</div><div class="big" id="planName">—</div><div class="muted" id="planStatus">Plan assigned to this pharmacy</div></div>
 <div class="card full"><h2>Branches</h2><div id="branchList" class="muted">Loading branch information…</div></div>
 </section>
-<section class="card" style="margin:18px 0"><h2>Staff & Users</h2><p class="muted">Invite employees using their existing email address. Each staff member is assigned to one branch.</p><form id="staffInviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><input id="staffName" required maxlength="100" placeholder="Staff full name" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffEmail" required type="email" placeholder="Existing email address" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffPhone" maxlength="20" placeholder="Phone (optional)" style="padding:11px;border:1px solid var(--line);border-radius:8px"><select id="staffBranch" required style="padding:11px;border:1px solid var(--line);border-radius:8px"><option value="">Select branch</option></select><button type="submit" id="sendStaffInvite" style="background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px;font-weight:750">Send Invitation</button></form><div id="staffMessage" class="muted" style="margin:12px 0"></div><div id="staffList" class="muted">Loading staff…</div></section>
+<section class="card" style="margin:18px 0"><h2>Staff & Users</h2><p class="muted">Invite employees using their existing email address. Each staff member is assigned to one branch.</p><form id="staffInviteForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><input id="staffName" required maxlength="100" placeholder="Staff full name" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffEmail" required type="email" placeholder="Existing email address" style="padding:11px;border:1px solid var(--line);border-radius:8px"><input id="staffPhone" maxlength="20" placeholder="Phone (optional)" style="padding:11px;border:1px solid var(--line);border-radius:8px"><select id="staffRole" style="padding:11px;border:1px solid var(--line);border-radius:8px"><option value="staff">Staff · Limited permissions</option><option value="owner">Second account user · Same full access</option></select><select id="staffBranch" style="padding:11px;border:1px solid var(--line);border-radius:8px"><option value="">Select branch</option></select><button type="submit" id="sendStaffInvite" style="background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px;font-weight:750">Send Invitation</button></form><div id="staffMessage" class="muted" style="margin:12px 0"></div><div id="staffList" class="muted">Loading staff…</div></section>
 <div class="notice"><b>Workspace setup stage:</b> Your Owner account is connected to its Pharmacy Account. Medicine Stock and Billing & Sales are connected to live branch data.</div>
 <section class="card"><h2>Pharmacy management modules</h2><div class="modules">
 <div class="module"><b>▤ Medicine Stock</b><a href="./medicine-stock.html" style="color:#0f766e;font-weight:750">Open Medicine Stock →</a></div>
@@ -85,13 +85,13 @@ async function loadStaff(){
   const q=query(collection(db,"userProfiles"),where("pharmacyId","==",ownerPharmacyId));
   const snap=await getDocs(q);box.innerHTML="";
   const members=snap.docs.filter(d=>d.id!==auth.currentUser.uid);
-  if(!members.length){box.textContent="No staff accounts yet. Send an invitation above." ;return;}
+  if(!members.length){box.textContent="No additional users yet. Invite a second account user or staff member above." ;return;}
   members.forEach(d=>{
    const s=d.data(),row=document.createElement("div");row.className="branch";row.style.gap="12px";
    const info=document.createElement("div"),name=document.createElement("b");name.textContent=s.displayName||s.email||"Staff member";
    const detail=document.createElement("div");detail.className="muted";const branch=ownerBranches.find(b=>b.id===s.branchId);
-   detail.textContent=(s.email||"")+" · Staff · "+(branch?.name||"No branch assigned");
-   info.append(name,detail);const controls=document.createElement("div");controls.style.display="flex";controls.style.gap="6px";controls.style.flexWrap="wrap";
+   detail.textContent=(s.email||"")+" · "+(s.role==="owner"?"Second account user · Full pharmacy access": "Staff · "+(branch?.name||"No branch assigned"));
+   info.append(name,detail);const controls=document.createElement("div");controls.style.display="flex";controls.style.gap="6px";controls.style.flexWrap="wrap";if(s.role==="owner"){row.append(info);box.append(row);return;}
    const branchSel=document.createElement("select");ownerBranches.forEach(b=>{const x=document.createElement("option");x.value=b.id;x.textContent=b.name||b.id;branchSel.append(x)});branchSel.value=s.branchId||"";
    const save=document.createElement("button");save.textContent="Save Branch";save.addEventListener("click",async()=>{try{await updateDoc(doc(db,"userProfiles",d.id),{role:"staff",branchId:branchSel.value});staffNote("Staff branch updated.",true);await loadStaff()}catch(e){staffNote("Could not update staff: "+(e.code||e.message))}});
    const permissionButton=document.createElement("button");permissionButton.textContent="Permissions";const editor=document.createElement("div");editor.className="permission-editor";
@@ -109,15 +109,16 @@ async function loadStaff(){
 }
 document.getElementById("staffInviteForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=document.getElementById("sendStaffInvite");btn.disabled=true;btn.textContent="Sending…";
- const name=document.getElementById("staffName").value.trim(),email=document.getElementById("staffEmail").value.trim().toLowerCase(),phone=document.getElementById("staffPhone").value.trim(),role="staff",branchId=document.getElementById("staffBranch").value;
+ const name=document.getElementById("staffName").value.trim(),email=document.getElementById("staffEmail").value.trim().toLowerCase(),phone=document.getElementById("staffPhone").value.trim(),role=document.getElementById("staffRole").value,branchId=role==="owner"?"":document.getElementById("staffBranch").value;
  try{
-  if(!branchId||!ownerBranches.some(b=>b.id===branchId))throw new Error("Please select a valid branch.");
+  if(role==="staff"&&(!branchId||!ownerBranches.some(b=>b.id===branchId)))throw new Error("Please select a valid branch for this staff member.");
   if(email.toLowerCase()===String(auth.currentUser.email||"").toLowerCase())throw new Error("Owner email cannot be invited as staff.");
-  const invitationRef=doc(collection(db,"staffInvitations"));
+  const invitationRef=role==="owner"?doc(db,"staffInvitations",ownerPharmacyId+"_secondOwner"):doc(collection(db,"staffInvitations"));
+  if(role==="owner"&&(await getDoc(invitationRef)).exists())throw new Error("The second account user slot has already been invited or used. One pharmacy account supports up to two full-access users.");
   await setDoc(invitationRef,{email,name,phone,role,branchId,pharmacyId:ownerPharmacyId,status:"pending",createdBy:auth.currentUser.uid,createdAt:serverTimestamp()});
   const actionCodeSettings={url:"https://srimalharsha.github.io/pharmacy_app/staff-setup.html?invite="+invitationRef.id,handleCodeInApp:true};
   await sendSignInLinkToEmail(auth,email,actionCodeSettings);
-  staffNote("Invitation email sent to "+email+". The employee must open the link and set their password.",true);document.getElementById("staffInviteForm").reset();await loadStaff();
+  staffNote((role==="owner"?"Second account user invitation sent to ":"Staff invitation sent to ")+email+". They must open the email link and set their own password.",true);document.getElementById("staffInviteForm").reset();await loadStaff();
  }catch(err){staffNote("Invitation could not be sent: "+(err.code||err.message));}
  finally{btn.disabled=false;btn.textContent="Send Invitation";}
 });
