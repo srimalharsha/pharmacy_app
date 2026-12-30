@@ -17,11 +17,13 @@ main{max-width:1160px;margin:0 auto;padding:30px 22px}.welcome{display:flex;just
 .permission-editor{display:none;width:100%;padding:14px;margin:8px 0 14px;background:#f8fbfb;border:1px solid var(--line);border-radius:12px}.permission-editor.open{display:block}.permission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.permission-group{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px}.permission-group b{display:block;margin-bottom:7px}.permission-group label{display:flex;gap:7px;align-items:center;font-size:12px;padding:3px 0}.notice{background:#fff8e9;border:1px solid #f0dfb7;color:#765a24;border-radius:12px;padding:14px 16px;margin:18px 0}
 #error{display:none;background:#fff0ed;color:#93462e;padding:14px;border-radius:10px;margin:20px 0}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{display:block}header{padding:0 15px}main{padding:22px 14px}}
+/* Simplified owner workspace: hide branch and user administration UI while preserving existing account logic. */
+.card.full,section.card[style*="margin:18px 0"],.module:nth-child(7){display:none!important}
 </style></head>
 <body>
 <header><div class="brand">✚ ChannelMed <small>PHARMACY MANAGER · OWNER WORKSPACE</small></div><div class="actions"><span id="userEmail" class="muted"></span><button id="logout">Sign out</button></div></header>
 <main>
-<div class="welcome"><div><h1 id="greeting">Your Pharmacy Workspace</h1><div class="muted">Manage your pharmacy account and branches from one place.</div></div><span class="pill">● Owner Account</span></div>
+<div class="welcome"><div><h1 id="greeting">Your Pharmacy Workspace</h1><div class="muted">Manage your pharmacy stock and sales from one place.</div></div><span class="pill">● Owner Account</span></div>
 <div id="error"></div>
 <section class="grid">
 <div class="card"><div class="label">Pharmacy account</div><div class="big" id="pharmacyName">Loading…</div><div class="muted" id="pharmacyAddress">Checking account details</div></div>
